@@ -366,15 +366,21 @@ function sortableTable(container, rows, cols, initialKey, initialDesc = true) {
       const c = typeof a === 'string' ? a.localeCompare(b, 'it') : a - b;
       return desc ? -c : c;
     });
-    container.innerHTML = `<div class="table-wrap"><table>
+    const ML = { g: 'Giocate', v: 'Vinte', p: 'Perse', n: 'Pari', label: '', forma: 'Ultime 5' };
+    const lab = c => (c.key in ML ? ML[c.key] : c.label);
+    const sortCols = cols.filter(c => c.sortable !== false);
+    container.innerHTML = `<div class="sort-mobile"><label>Ordina per</label><select>${sortCols.map(c =>
+      `<option value="${c.key}" ${c.key === key ? 'selected' : ''}>${c.key === 'label' ? 'Nome' : (c.title || lab(c))}</option>`).join('')}</select></div>
+      <div class="table-wrap"><table class="rank-table">
       <thead><tr><th>#</th>${cols.map(c => `<th data-k="${c.key}" class="${c.sortable === false ? '' : 'sortable'} ${c.num ? 'num' : ''} ${c.key === key ? 'sorted' + (desc ? '' : ' asc') : ''}" title="${esc(c.title || '')}">${c.label}</th>`).join('')}</tr></thead>
-      <tbody>${sorted.map((r, i) => `<tr class="${i === 0 ? 'top1' : ''}"><td class="rank">${i === 0 ? '♛' : i + 1}</td>${cols.map(c => `<td class="${c.num ? 'num' : ''}">${c.render ? c.render(r) : esc(r[c.key])}</td>`).join('')}</tr>`).join('')}</tbody>
+      <tbody>${sorted.map((r, i) => `<tr class="${i === 0 ? 'top1' : ''}"><td class="rank" data-label="">${i === 0 ? '♛' : i + 1}</td>${cols.map(c => `<td class="${c.num ? 'num' : ''} c-${c.key}" data-label="${esc(lab(c))}">${c.render ? c.render(r) : esc(r[c.key])}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></div>`;
     $$('th.sortable', container).forEach(th => th.onclick = () => {
       const k = th.dataset.k;
       if (k === key) desc = !desc; else { key = k; desc = true; }
       draw();
     });
+    $('.sort-mobile select', container).onchange = e => { key = e.target.value; desc = key !== 'label'; draw(); };
   }
   draw();
 }

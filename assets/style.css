@@ -201,7 +201,8 @@ tr.top1 .rank { color: var(--gold); }
 .match .m-date b { display: block; color: var(--ink); font-size: .95rem; }
 .match .m-team { font-weight: 600; }
 .match .m-team.right { text-align: right; }
-.match .m-team.winner::before { content: "♛"; color: var(--gold); margin-right: 6px; }
+.match .m-team.winner .m-name::before { content: "♛"; color: var(--gold); margin-right: 6px; }
+.match .m-pts { display: none; }
 .match .m-team small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; }
 .score {
   font-family: "Playfair Display", serif; font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums;
@@ -296,3 +297,121 @@ body[data-gioco="tressette"] .brand-title small { color: #d4e0f2; }
 .card.ita::after { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(160, 120, 60, .35); border-radius: 4px; pointer-events: none; }
 .card.back.ita { background: repeating-linear-gradient(45deg, #163866 0 4px, #2f6db3 4px 8px); border: 3px solid #fff; }
 .game-tag { display: inline-block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 2px 8px; border-radius: 20px; background: var(--gold); color: #2b2000; vertical-align: middle; }
+
+/* =========================================================
+   OTTIMIZZAZIONE SMARTPHONE
+   ========================================================= */
+.sort-mobile { display: none; }
+
+@media (max-width: 700px) {
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  main { padding: 16px 12px 30px; }
+
+  /* header compatto */
+  .header-inner { padding: 10px 14px; flex-wrap: nowrap; align-items: center; }
+  .brand { padding-bottom: 0; gap: 4px; }
+  .fan { transform: scale(.66); transform-origin: left center; width: 80px; margin-right: -6px; }
+  .brand-title h1 { font-size: 1.6rem; }
+  .brand-title small { display: none; }
+  .brand-title br { display: none; }
+  .game-switch { margin-top: 4px; }
+  .game-switch button { padding: 5px 11px; font-size: .8rem; }
+
+  /* menu fisso in basso, come un'app */
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    background: var(--paper); border-top: 3px solid var(--gold);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, .25);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav a {
+    flex-direction: column; gap: 2px; border: 0; border-radius: 0; transform: none;
+    padding: 8px 2px 9px; font-size: .72rem; text-align: center; background: transparent;
+  }
+  .nav a .suit { font-size: 1.35rem; line-height: 1; }
+  .nav a.active { background: var(--paper-2); box-shadow: inset 0 3px 0 var(--felt); }
+  .nav a:hover { transform: none; }
+  .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+
+  .page-title { margin-bottom: 12px; }
+  .page-title h2 { font-size: 1.55rem; }
+  .page-title p { font-size: .88rem; }
+  .panel { padding: 16px 14px; margin-bottom: 14px; }
+  .panel h3 { font-size: 1.12rem; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { padding: 12px; }
+  .kpi .k-value { font-size: 1.45rem; }
+
+  /* form */
+  .row { flex-wrap: wrap; }
+  .row > * { flex: 1 1 130px; }
+  input, select, textarea { font-size: 16px; } /* evita lo zoom automatico su iPhone */
+  .team-box { padding: 12px; }
+  .btn-row .btn { flex: 1 1 auto; justify-content: center; }
+  .toolbar .field { min-width: 0; flex: 1 1 100%; }
+  .toolbar .field[style] { max-width: none !important; flex: 1 1 40%; }
+
+  /* classifiche: ogni riga diventa una scheda */
+  .sort-mobile { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+  .sort-mobile label { margin: 0; white-space: nowrap; }
+  .sort-mobile select { padding: 7px 10px; }
+  .rank-table thead { display: none; }
+  .rank-table, .rank-table tbody { display: block; }
+  .rank-table tr {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 10px;
+    padding: 12px 2px; border-bottom: 1px solid var(--line);
+  }
+  .rank-table td { border: 0; padding: 0; text-align: left !important; white-space: normal; font-size: .95rem; }
+  .rank-table td::before {
+    content: attr(data-label); display: block; font-size: .62rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .4px; color: var(--muted);
+  }
+  .rank-table td[data-label=""]::before { display: none; }
+  .rank-table tbody { counter-reset: pos; }
+  .rank-table tr { counter-increment: pos; }
+  .rank-table td.rank { display: none; }
+  .rank-table td.c-label { grid-column: 1 / -1; font-size: 1.05rem; }
+  .rank-table td.c-label::before {
+    display: inline-block !important; content: counter(pos); min-width: 22px; margin-right: 6px;
+    font-size: .95rem; color: var(--muted); text-transform: none; letter-spacing: 0;
+  }
+  .rank-table tr:first-child td.c-label::before { content: "♛"; color: var(--gold); }
+  .rank-table td.c-winPct, .rank-table td.c-forma { grid-column: span 2; }
+  .rank-table .meter { width: 50px; }
+  .hide-m { display: none; }
+
+  /* partite: formato segnapunti */
+  .match {
+    grid-template-columns: 1fr auto; gap: 6px 10px;
+    grid-template-areas: "date act" "ta ta" "tb tb" "det det";
+    padding: 12px 2px;
+  }
+  .match .m-date { grid-area: date; grid-column: auto; font-size: .78rem; }
+  .match .m-date b { display: inline; margin-right: 6px; }
+  .match .score { display: none; }
+  .match .m-team { grid-area: ta; }
+  .match .m-team.right { grid-area: tb; text-align: left; }
+  .match .m-team {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px;
+    background: var(--paper-2); border-radius: 9px; padding: 8px 12px;
+  }
+  .match .m-team.winner { background: #eef7f1; box-shadow: inset 3px 0 0 var(--win); }
+  .match .m-team small { grid-column: 1; }
+  .match .m-pts {
+    display: block; grid-column: 2; grid-row: 1 / span 2;
+    font-family: "Playfair Display", serif; font-size: 1.35rem; font-variant-numeric: tabular-nums;
+  }
+  .match-actions { grid-area: act; grid-column: auto; justify-content: flex-end; }
+  .match-actions .btn.small { padding: 5px 9px; font-size: .78rem; }
+  .match-detail { grid-area: det; }
+
+  /* tavoli */
+  .versus { gap: 8px; }
+  .compare th, .compare td { white-space: normal; padding: 8px 4px; }
+  .compare td:nth-child(2), .compare th:nth-child(2) { font-size: .66rem; }
+  .compare td:first-child, .compare th:first-child, .compare td:last-child, .compare th:last-child { width: 32%; }
+  .h2h-legend { font-size: .78rem; gap: 8px; }
+  .preview .p-score { font-size: 1.5rem; }
+  .preview .p-team { min-width: 0; }
+}

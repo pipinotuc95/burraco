@@ -65,9 +65,9 @@
         let ta = 0, tb = 0;
         return `<div class="match" data-id="${g.id}">
           <div class="m-date"><b>${fmtDate(g.data)}</b>${esc(g.luogo || '')}</div>
-          <div class="m-team ${w === 'A' ? 'winner' : ''}">${esc(teamName(g.a))}<small>${esc(extraText(g, 'A'))}</small></div>
+          <div class="m-team ${w === 'A' ? 'winner' : ''}"><span class="m-name">${esc(teamName(g.a))}</span><b class="m-pts">${fmt(g.puntiA)}</b><small>${esc(extraText(g, 'A'))}</small></div>
           <div class="score">${fmt(g.puntiA)} – ${fmt(g.puntiB)}</div>
-          <div class="m-team right ${w === 'B' ? 'winner' : ''}">${esc(teamName(g.b))}<small>${esc(extraText(g, 'B'))}</small></div>
+          <div class="m-team right ${w === 'B' ? 'winner' : ''}"><span class="m-name">${esc(teamName(g.b))}</span><b class="m-pts">${fmt(g.puntiB)}</b><small>${esc(extraText(g, 'B'))}</small></div>
           <div class="match-actions">
             <button class="btn ghost small" data-act="toggle" title="Dettagli">⋯</button>
             <a class="btn ghost small" href="index.html?edit=${g.id}&gioco=${GAME.id}">Modifica</a>

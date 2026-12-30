@@ -170,10 +170,10 @@
             const g = sd.game;
             return `<div class="match">
               <div class="m-date"><b>${fmtDate(g.data)}</b>${esc(g.luogo || '')}</div>
-              <div class="m-team ${sd.esito === 'V' ? 'winner' : ''}">${esc(teamName(sd.players))}<small>${esc(extraText(sd.game, sd.s))}</small></div>
+              <div class="m-team ${sd.esito === 'V' ? 'winner' : ''}"><span class="m-name">${esc(teamName(sd.players))}</span><b class="m-pts">${fmt(sd.punti)}</b><small>${esc(extraText(sd.game, sd.s))}</small></div>
               <div class="score">${fmt(sd.punti)} – ${fmt(sd.avv)}</div>
-              <div class="m-team right ${sd.esito === 'P' ? 'winner' : ''}">${esc(teamName(sd.opponents))}</div>
-              <div><span class="badge ${sd.esito}">${sd.esito === 'V' ? 'Vittoria' : sd.esito === 'P' ? 'Sconfitta' : 'Pareggio'}</span></div>
+              <div class="m-team right ${sd.esito === 'P' ? 'winner' : ''}"><span class="m-name">${esc(teamName(sd.opponents))}</span><b class="m-pts">${fmt(sd.avv)}</b><small>${esc(extraText(sd.game, sd.other))}</small></div>
+              <div class="match-actions"><span class="badge ${sd.esito}">${sd.esito === 'V' ? 'Vittoria' : sd.esito === 'P' ? 'Sconfitta' : 'Pareggio'}</span></div>
             </div>`;
           }).join('')}
         </div>`;

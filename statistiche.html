@@ -85,9 +85,9 @@
     const ms = [...months.values()].sort((a, b) => b.k.localeCompare(a.k));
     const maxG = Math.max(...ms.map(m => m.g));
     const nomeMese = k => { const [y, m] = k.split('-'); return new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }); };
-    $('#t-months').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Mese</th><th class="num">Partite</th><th></th><th class="num">Punti medi a partita</th></tr></thead><tbody>
+    $('#t-months').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Mese</th><th class="num">Partite</th><th class="hide-m"></th><th class="num">Punti medi a partita</th></tr></thead><tbody>
       ${ms.map(m => `<tr><td style="text-transform:capitalize">${nomeMese(m.k)}</td><td class="num">${m.g}</td>
-        <td style="width:40%"><span class="meter" style="width:100%;margin:0"><span style="width:${pct(m.g, maxG)}%"></span></span></td>
+        <td class="hide-m" style="width:40%"><span class="meter" style="width:100%;margin:0"><span style="width:${pct(m.g, maxG)}%"></span></span></td>
         <td class="num">${fmt(m.punti / m.g)}</td></tr>`).join('')}
     </tbody></table></div>`;
   });
