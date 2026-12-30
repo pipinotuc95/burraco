@@ -21,17 +21,17 @@
   <script src="assets/common.js"></script>
   <script>
   (function () {
-    const list = Store.all();
+    const list = Store.games();
     const root = $('#content');
     if (!list.length) { root.innerHTML = `<div class="panel">${emptyState('Ancora nessuna partita registrata.')}</div>`; return; }
 
     const players = statsByPlayer(list);
     const teams = statsByTeam(list);
-    let best = null, totBurraci = 0, totPunti = 0, maxDiff = null;
+    let best = null, totExtra = {},  totPunti = 0, maxDiff = null;
     list.forEach(g => {
       ['A', 'B'].forEach(s => {
         const sd = side(g, s);
-        totBurraci += sd.puliti + sd.sporchi;
+        GAME.extra.forEach(e => totExtra[e.key] = (totExtra[e.key] || 0) + sd.extra[e.key]);
         totPunti += sd.punti;
         if (!best || sd.punti > best.punti) best = sd;
       });
@@ -51,7 +51,7 @@
         ${kpi('♦', 1, 'Coppia più vincente', esc(topTeam.label), `${topTeam.v} vittorie su ${topTeam.g}`)}
         ${kpi('♣', 0, 'Punteggio record', fmt(best.punti), `${esc(teamName(best.players))} · ${fmtDate(best.game.data)}`)}
         ${kpi('♥', 1, 'Media punti per coppia', fmt(totPunti / (list.length * 2)), 'a partita')}
-        ${kpi('★', 1, 'Burraci totali', fmt(totBurraci), `vittoria più netta: +${fmt(maxDiff.d)}`)}
+        ${kpi('★', 1, GAME.extra[0].label + ' totali', fmt(totExtra[GAME.extra[0].key] || 0), `${GAME.extra[1].label.toLowerCase()}: ${fmt(totExtra[GAME.extra[1].key] || 0)} · vittoria più netta: +${fmt(maxDiff.d)}`)}
       </div>
       <div class="panel" data-suit="♠"><h3>Classifica giocatori</h3><div id="t-players"></div></div>
       <div class="panel suit-red" data-suit="♦"><h3>Classifica coppie</h3><div id="t-teams"></div></div>
@@ -67,9 +67,8 @@
       { key: 'media', label: 'Media punti', num: 1, render: r => fmt(r.media) },
       { key: 'diff', label: 'Diff. media', num: 1, render: r => `<span style="color:${r.diff >= 0 ? 'var(--win)' : 'var(--lose)'}">${r.diff >= 0 ? '+' : ''}${fmt(r.diff)}</span>` },
       { key: 'max', label: 'Record', num: 1, render: r => fmt(r.max) },
-      { key: 'puliti', label: 'B. puliti', num: 1 },
-      { key: 'sporchi', label: 'B. sporchi', num: 1 },
-      { key: 'chiusure', label: 'Chiusure', num: 1 },
+      ...GAME.extra.map(e => ({ key: e.key, label: e.short, num: 1 })),
+      { key: 'chiusure', label: GAME.chiusura.stat, num: 1 },
       { key: 'forma', label: 'Ultime 5', sortable: false, render: r => formDots(r.forma) }
     ];
     sortableTable($('#t-players'), players, cols, 'winPct');

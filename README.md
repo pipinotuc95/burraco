@@ -1,19 +1,21 @@
-# ♥ ♠ Burraco ♦ ♣
+# ♥ ♠ Burraco & Tressette ♦ ♣
 
-Sito statico (GitHub Pages) per registrare le partite di Burraco e vedere le statistiche.
+Sito statico (GitHub Pages) per registrare le partite di **Burraco** e **Tressette (il 37)** e vedere le statistiche.
+In alto c'è il selettore del gioco: ogni gioco ha la sua grafica (Burraco: tavolo verde e carte francesi; Tressette: tavolo blu e carte napoletane) e le sue partite separate.
 
 | Pagina | Cosa fa |
 |---|---|
-| **Nuova partita** (`index.html`) | Inserisci data, coppie, smazzate (totale calcolato in automatico), burraci puliti/sporchi, chiusura, note |
+| **Nuova partita** (`index.html`) | Data, coppie (o 1 contro 1), smazzate/mani con totale automatico, dati extra del gioco, note |
 | **Statistiche** (`statistiche.html`) | Riepilogo, classifica giocatori e coppie (ordinabili), partite per mese |
-| **Partite** (`partite.html`) | Elenco di tutte le partite con ricerca, dettaglio smazzate, modifica/elimina, backup JSON/CSV |
-| **Tavoli** (`tavoli.html`) | Scegli coppia + avversari e vedi testa a testa, confronto statistiche e storico |
+| **Partite** (`partite.html`) | Elenco partite con ricerca, dettaglio, modifica/elimina, backup JSON/CSV |
+| **Tavoli** (`tavoli.html`) | Scegli coppia + avversari e vedi testa a testa, confronto e storico |
+
+Dati extra per gioco:
+- **Burraco** – obiettivo 2005, burraci puliti/sporchi, chi ha chiuso.
+- **Tressette** – obiettivo 31 (modificabile: 21, 41…), napoletane, cappotti, chi si è chiamato fuori.
 
 ## Pubblicare su GitHub Pages
-1. Crea un repository su GitHub e carica tutti i file di questa cartella.
-2. Vai su **Settings → Pages**, scegli *Deploy from a branch*, branch `main`, cartella `/ (root)`.
-3. Dopo un minuto il sito è online su `https://<tuo-utente>.github.io/<nome-repo>/`.
+**Settings → Pages** → *Deploy from a branch* → branch `main`, cartella `/ (root)`.
 
 ## Dove finiscono i dati
-GitHub Pages ospita solo file statici: le partite sono salvate nel **browser** (localStorage) del dispositivo che usi.
-Dalla pagina *Partite* puoi **esportare** un file JSON di backup e **importarlo** su un altro telefono/computer.
+Le partite sono salvate nel **browser** (localStorage) del dispositivo. Dalla pagina *Partite* puoi esportare un backup JSON (contiene entrambi i giochi) e importarlo su un altro dispositivo.

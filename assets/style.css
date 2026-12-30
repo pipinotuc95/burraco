@@ -2,6 +2,7 @@
   --felt: #0d6b43;
   --felt-dark: #073f27;
   --felt-light: #138a57;
+  --felt-mid: #0a5233;
   --paper: #fffdf6;
   --paper-2: #f6f1e4;
   --ink: #1e1e1e;
@@ -43,7 +44,7 @@ a { color: inherit; }
 
 /* ---------- HEADER ---------- */
 .site-header {
-  background: linear-gradient(180deg, var(--felt-dark), rgba(7, 63, 39, .85));
+  background: linear-gradient(180deg, var(--felt-dark), var(--felt-mid));
   border-bottom: 3px solid var(--gold);
   box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
 }
@@ -238,7 +239,7 @@ tr.top1 .rank { color: var(--gold); }
 
 .h2h-bar { display: flex; height: 34px; border-radius: 9px; overflow: hidden; margin: 10px 0 4px; font-weight: 700; color: #fff; font-size: .9rem; }
 .h2h-bar > div { display: grid; place-items: center; min-width: 0; transition: width .4s; }
-.h2h-bar .a { background: var(--felt-light); }
+.h2h-bar .a { background: var(--win); }
 .h2h-bar .x { background: var(--draw); }
 .h2h-bar .b { background: var(--red); }
 .h2h-legend { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); }
@@ -261,3 +262,37 @@ tr.top1 .rank { color: var(--gold); }
 
 footer { text-align: center; color: #bcd8c7; font-size: .8rem; padding: 0 16px 30px; }
 .hint { font-size: .82rem; color: var(--muted); margin: 6px 0 0; }
+
+/* ---------- TEMA TRESSETTE (tavolo blu, carte napoletane) ---------- */
+body[data-gioco="tressette"] {
+  --felt: #1d4577;
+  --felt-dark: #0e2547;
+  --felt-mid: #163866;
+  --felt-light: #2f6db3;
+  --gold: #e0b443;
+}
+body[data-gioco="tressette"] .page-title p,
+body[data-gioco="tressette"] footer { color: #c9d8ee; }
+body[data-gioco="tressette"] .brand-title small { color: #d4e0f2; }
+
+/* selettore gioco */
+.game-switch {
+  display: inline-flex; background: rgba(0, 0, 0, .3); border-radius: 30px; padding: 4px; gap: 4px;
+  border: 1px solid rgba(255, 255, 255, .15); margin-top: 8px;
+}
+.game-switch button {
+  font: inherit; font-size: .85rem; font-weight: 700; border: 0; cursor: pointer; border-radius: 30px;
+  padding: 6px 14px; background: transparent; color: #e8efe9; display: inline-flex; align-items: center; gap: 6px;
+}
+.game-switch button.on { background: var(--gold); color: #2b2000; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+.game-switch button:not(.on):hover { background: rgba(255, 255, 255, .12); }
+.game-switch svg { width: 16px; height: 16px; }
+
+/* carte napoletane */
+.card.ita { background: linear-gradient(160deg, #fffaf0, #f1e6cc); border-color: #c9b38a; }
+.card.ita .c-tl, .card.ita .c-br { font-size: 11px; color: #5a3d1e; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.card.ita .c-tl svg, .card.ita .c-br svg { width: 10px; height: 10px; }
+.card.ita .c-mid svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+.card.ita::after { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(160, 120, 60, .35); border-radius: 4px; pointer-events: none; }
+.card.back.ita { background: repeating-linear-gradient(45deg, #163866 0 4px, #2f6db3 4px 8px); border: 3px solid #fff; }
+.game-tag { display: inline-block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 2px 8px; border-radius: 20px; background: var(--gold); color: #2b2000; vertical-align: middle; }

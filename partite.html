@@ -45,7 +45,7 @@
     if (new URLSearchParams(location.search).get('saved')) setTimeout(() => toast('Modifiche salvate ♛'), 300);
 
     function draw() {
-      const all = Store.all();
+      const all = Store.games();
       const q = norm($('#q').value), dal = $('#dal').value, al = $('#al').value;
       const list = sortByDate(all).filter(g => {
         if (dal && g.data < dal) return false;
@@ -63,21 +63,21 @@
         let ta = 0, tb = 0;
         return `<div class="match" data-id="${g.id}">
           <div class="m-date"><b>${fmtDate(g.data)}</b>${esc(g.luogo || '')}</div>
-          <div class="m-team ${w === 'A' ? 'winner' : ''}">${esc(teamName(g.a))}<small>${g.pulitiA || 0} puliti · ${g.sporchiA || 0} sporchi${g.chiusura === 'A' ? ' · chiusura' : ''}</small></div>
+          <div class="m-team ${w === 'A' ? 'winner' : ''}">${esc(teamName(g.a))}<small>${esc(extraText(g, 'A'))}</small></div>
           <div class="score">${fmt(g.puntiA)} – ${fmt(g.puntiB)}</div>
-          <div class="m-team right ${w === 'B' ? 'winner' : ''}">${esc(teamName(g.b))}<small>${g.pulitiB || 0} puliti · ${g.sporchiB || 0} sporchi${g.chiusura === 'B' ? ' · chiusura' : ''}</small></div>
+          <div class="m-team right ${w === 'B' ? 'winner' : ''}">${esc(teamName(g.b))}<small>${esc(extraText(g, 'B'))}</small></div>
           <div class="match-actions">
             <button class="btn ghost small" data-act="toggle" title="Dettagli">⋯</button>
-            <a class="btn ghost small" href="index.html?edit=${g.id}">Modifica</a>
+            <a class="btn ghost small" href="index.html?edit=${g.id}&gioco=${GAME.id}">Modifica</a>
             <button class="btn danger small" data-act="del">Elimina</button>
           </div>
           <div class="match-detail">
             ${w === 'X' ? '<b>Pareggio</b>' : `<b>Vince ${esc(teamName(w === 'A' ? g.a : g.b))}</b> di ${fmt(Math.abs(g.puntiA - g.puntiB))} punti`}
             ${g.obiettivo ? ` · si giocava ai ${fmt(g.obiettivo)}` : ''}
             ${g.note ? `<br>📝 ${esc(g.note)}` : ''}
-            ${hands.length ? `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>Smazzata</th><th class="num">${esc(teamName(g.a))}</th><th class="num">${esc(teamName(g.b))}</th><th class="num">Progressivo</th></tr></thead><tbody>
+            ${hands.length ? `<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>${GAME.mano[0].toUpperCase() + GAME.mano.slice(1)}</th><th class="num">${esc(teamName(g.a))}</th><th class="num">${esc(teamName(g.b))}</th><th class="num">Progressivo</th></tr></thead><tbody>
               ${hands.map((h, i) => { ta += h.a; tb += h.b; return `<tr><td>${i + 1}</td><td class="num">${fmt(h.a)}</td><td class="num">${fmt(h.b)}</td><td class="num">${fmt(ta)} – ${fmt(tb)}</td></tr>`; }).join('')}
-            </tbody></table></div>` : '<br><span class="hint">Smazzate non registrate.</span>'}
+            </tbody></table></div>` : '<br><span class="hint">${GAME.mani} non registrate.</span>'}
           </div>
         </div>`;
       }).join('');
@@ -100,9 +100,10 @@
     }
     $('#export').onclick = () => download(`burraco-${today()}.json`, JSON.stringify(Store.all(), null, 2), 'application/json');
     $('#export-csv').onclick = () => {
-      const rows = [['data', 'luogo', 'coppiaA_1', 'coppiaA_2', 'coppiaB_1', 'coppiaB_2', 'puntiA', 'puntiB', 'pulitiA', 'sporchiA', 'pulitiB', 'sporchiB', 'chiusura', 'note']];
-      sortByDate(Store.all(), false).forEach(g => rows.push([g.data, g.luogo, g.a[0], g.a[1], g.b[0], g.b[1], g.puntiA, g.puntiB, g.pulitiA, g.sporchiA, g.pulitiB, g.sporchiB, g.chiusura, g.note]));
-      download(`burraco-${today()}.csv`, rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv');
+      const ex = GAME.extra.flatMap(e => [e.key + 'A', e.key + 'B']);
+      const rows = [['gioco', 'data', 'luogo', 'coppiaA_1', 'coppiaA_2', 'coppiaB_1', 'coppiaB_2', 'puntiA', 'puntiB', ...ex, 'chiusura', 'note']];
+      sortByDate(Store.games(), false).forEach(g => rows.push([GAME.id, g.data, g.luogo, g.a[0], g.a[1], g.b[0], g.b[1], g.puntiA, g.puntiB, ...ex.map(k => g[k] || 0), g.chiusura, g.note]));
+      download(`${GAME.id}-${today()}.csv`, rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv');
     };
     $('#import').onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
@@ -116,9 +117,10 @@
       } catch (err) { toast('File non valido'); }
       e.target.value = '';
     };
-    $('#wipe').onclick = () => { if (confirm('Eliminare TUTTE le partite? Fai prima un backup!')) { Store.save([]); draw(); } };
+    $('#wipe').onclick = () => { if (confirm(`Eliminare TUTTE le partite di ${GAME.nome}? Fai prima un backup!`)) { Store.save(Store.all().filter(g => gameOf(g) !== GAME.id)); draw(); } };
 
     $('#demo').onclick = () => {
+      if (GAME.id === 'tressette') return demoTressette();
       const P = ['Marco', 'Giulia', 'Luca', 'Sara', 'Paolo', 'Anna'];
       const pairs = [[['Marco', 'Giulia'], ['Luca', 'Sara']], [['Marco', 'Giulia'], ['Paolo', 'Anna']], [['Luca', 'Paolo'], ['Sara', 'Anna']], [['Marco', 'Luca'], ['Giulia', 'Sara']], [['Paolo', 'Anna'], ['Luca', 'Sara']]];
       const cur = Store.all();
@@ -129,7 +131,7 @@
         const smazzate = []; let ta = 0, tb = 0;
         while (ta < 2005 && tb < 2005) { const h = { a: r(-150, 1100), b: r(-150, 1100) }; smazzate.push(h); ta += h.a; tb += h.b; }
         cur.push({
-          id: uid(), creato: Date.now() + i, data: d.toISOString().slice(0, 10), luogo: i % 3 ? 'Circolo' : 'Casa', obiettivo: 2005,
+          id: uid(), gioco: 'burraco', creato: Date.now() + i, data: d.toISOString().slice(0, 10), luogo: i % 3 ? 'Circolo' : 'Casa', obiettivo: 2005,
           a: [...a], b: [...b], puntiA: ta, puntiB: tb,
           pulitiA: r(0, 15) / 5 | 0, sporchiA: r(0, 20) / 5 | 0, pulitiB: r(0, 15) / 5 | 0, sporchiB: r(0, 20) / 5 | 0,
           chiusura: ta > tb ? 'A' : 'B', note: '', smazzate
@@ -137,6 +139,30 @@
       }
       Store.save(cur); draw(); toast('24 partite di esempio caricate');
     };
+
+    function demoTressette() {
+      const pairs = [[['Mario', 'Rosa'], ['Gino', 'Carla']], [['Mario', 'Gino'], ['Rosa', 'Carla']], [['Mario', 'Rosa'], ['Tonino', 'Lina']], [['Gino', 'Carla'], ['Tonino', 'Lina']], [['Mario'], ['Tonino']]];
+      const cur = Store.all();
+      for (let i = 0; i < 24; i++) {
+        const [a, b] = pairs[i % pairs.length];
+        const d = new Date(); d.setDate(d.getDate() - (24 - i) * 3);
+        const smazzate = []; let ta = 0, tb = 0, napA = 0, napB = 0, capA = 0, capB = 0;
+        while (ta < 31 && tb < 31) {
+          const pa = Math.round(Math.random() * 11);
+          const h = { a: pa, b: 11 - pa };
+          if (pa === 11) capA++; if (pa === 0) capB++;
+          if (Math.random() < .2) { if (Math.random() < .5) { h.a += 3; napA++; } else { h.b += 3; napB++; } }
+          smazzate.push(h); ta += h.a; tb += h.b;
+        }
+        cur.push({
+          id: uid(), gioco: 'tressette', creato: Date.now() + i, data: d.toISOString().slice(0, 10), luogo: i % 2 ? 'Bar Centrale' : 'Casa', obiettivo: 31,
+          a: [...a], b: [...b], puntiA: ta, puntiB: tb,
+          napoletaneA: napA, napoletaneB: napB, cappottiA: capA, cappottiB: capB,
+          chiusura: ta > tb ? 'A' : 'B', note: '', smazzate
+        });
+      }
+      Store.save(cur); draw(); toast('24 partite di Tressette di esempio caricate');
+    }
 
     draw();
   })();

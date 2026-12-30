@@ -49,7 +49,7 @@
   <script src="assets/common.js"></script>
   <script>
   (function () {
-    const list = Store.all();
+    const list = Store.games();
     const players = allPlayers(list);
     const ids = ['c1', 'c2', 'o1', 'o2'];
 
@@ -156,10 +156,9 @@
               ${row('Punti totali', A.pf, B.pf)}
               ${row('Media punti', A.media, B.media)}
               ${row('Punteggio record', A.max, B.max)}
-              ${row('Burraci puliti', A.puliti, B.puliti)}
-              ${row('Burraci sporchi', A.sporchi, B.sporchi)}
-              ${row('Burraci a partita', A.burraci / A.g, B.burraci / B.g, fmt1)}
-              ${row('Chiusure', A.chiusure, B.chiusure)}
+              ${GAME.extra.map(e => row(e.label, A[e.key], B[e.key])).join('')}
+              ${row(GAME.extra[0].label + ' a partita', A[GAME.extra[0].key] / A.g, B[GAME.extra[0].key] / B.g, fmt1)}
+              ${row(GAME.chiusura.stat, A.chiusure, B.chiusure)}
             </tbody>
           </table></div>
         </div>
@@ -170,7 +169,7 @@
             const g = sd.game;
             return `<div class="match">
               <div class="m-date"><b>${fmtDate(g.data)}</b>${esc(g.luogo || '')}</div>
-              <div class="m-team ${sd.esito === 'V' ? 'winner' : ''}">${esc(teamName(sd.players))}<small>${sd.puliti} puliti · ${sd.sporchi} sporchi</small></div>
+              <div class="m-team ${sd.esito === 'V' ? 'winner' : ''}">${esc(teamName(sd.players))}<small>${esc(extraText(sd.game, sd.s))}</small></div>
               <div class="score">${fmt(sd.punti)} – ${fmt(sd.avv)}</div>
               <div class="m-team right ${sd.esito === 'P' ? 'winner' : ''}">${esc(teamName(sd.opponents))}</div>
               <div><span class="badge ${sd.esito}">${sd.esito === 'V' ? 'Vittoria' : sd.esito === 'P' ? 'Sconfitta' : 'Pareggio'}</span></div>
