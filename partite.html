@@ -28,7 +28,7 @@
 
     <div class="panel" data-suit="♣">
       <h3>Backup dei dati</h3>
-      <p class="hint" style="margin:0 0 12px 14px">Le partite sono salvate solo in questo browser. Esporta un file per conservarle o per caricarle su un altro dispositivo.</p>
+      <p class="hint" style="margin:0 0 12px 14px" id="backup-hint">Le partite sono salvate solo in questo browser. Esporta un file per conservarle o per caricarle su un altro dispositivo.</p>
       <div class="btn-row" style="padding-left:14px">
         <button class="btn" id="export">⇩ Esporta JSON</button>
         <button class="btn ghost" id="export-csv">⇩ Esporta CSV</button>
@@ -43,6 +43,7 @@
   <script src="assets/common.js"></script>
   <script>
   Store.ready().then(function () {
+    if (Store.cloud) $('#backup-hint').textContent = 'Le partite sono salvate online e condivise. Puoi comunque esportare un file di backup o importarne uno.';
     if (new URLSearchParams(location.search).get('saved')) setTimeout(() => toast('Modifiche salvate ♛'), 300);
 
     function draw() {
