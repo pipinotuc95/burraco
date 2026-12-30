@@ -19,3 +19,7 @@ Dati extra per gioco:
 
 ## Dove finiscono i dati
 Le partite sono salvate nel **browser** (localStorage) del dispositivo. Dalla pagina *Partite* puoi esportare un backup JSON (contiene entrambi i giochi) e importarlo su un altro dispositivo.
+
+## Dati condivisi online (Firebase)
+Se in `assets/firebase-config.js` c'è la configurazione di un progetto Firebase, le partite vengono salvate in **Cloud Firestore** (collezione `partite`) e tutti vedono gli stessi dati.
+Al primo collegamento da un dispositivo, le partite già salvate su quel dispositivo vengono caricate online (la copia locale non viene cancellata).

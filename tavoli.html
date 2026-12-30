@@ -46,9 +46,10 @@
     </div>
   </main>
 
+  <script src="assets/firebase-config.js"></script>
   <script src="assets/common.js"></script>
   <script>
-  (function () {
+  Store.ready().then(function () {
     const list = Store.games();
     const players = allPlayers(list);
     const ids = ['c1', 'c2', 'o1', 'o2'];
@@ -210,7 +211,7 @@
     const qs = new URLSearchParams(location.search);
     ids.forEach(id => { if (qs.get(id)) $('#' + id).value = qs.get(id); });
     render();
-  })();
+  });
   </script>
 </body>
 </html>

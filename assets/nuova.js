@@ -1,5 +1,5 @@
 /* Pagina: inserimento / modifica partita */
-(function () {
+Store.ready().then(function () {
   const form = $('#game-form');
   const body = $('#hands-body');
   const editId = new URLSearchParams(location.search).get('edit');
@@ -137,8 +137,8 @@
       ...Object.fromEntries(GAME.extra.flatMap(e => ['A', 'B'].map(s => [e.key + s, num($('#' + e.key + s).value)]))),
       smazzate: hands.filter(h => h.a !== '' || h.b !== '').map(h => ({ a: num(h.a), b: num(h.b) }))
     };
-    Store.upsert(g);
-    if (old) { location.href = 'partite.html?saved=1'; return; }
+    if (!old) Store.upsert(g);
+    if (old) { Store.upsert(g).then(() => location.href = 'partite.html?saved=1'); return; }
     const w = winner(g);
     toast(w === 'X' ? 'Partita salvata: pareggio!' : `Partita salvata · vince ${teamName(w === 'A' ? a : b)} ♛`);
     // mantiene i giocatori per la partita successiva
@@ -162,4 +162,4 @@
     }
   }
   updatePreview();
-})();
+});

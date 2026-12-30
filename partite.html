@@ -39,9 +39,10 @@
     </div>
   </main>
 
+  <script src="assets/firebase-config.js"></script>
   <script src="assets/common.js"></script>
   <script>
-  (function () {
+  Store.ready().then(function () {
     if (new URLSearchParams(location.search).get('saved')) setTimeout(() => toast('Modifiche salvate ♛'), 300);
 
     function draw() {
@@ -165,7 +166,7 @@
     }
 
     draw();
-  })();
+  });
   </script>
 </body>
 </html>

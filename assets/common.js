@@ -38,22 +38,118 @@ const GAME = GAMES[currentGameId()];
 try { localStorage.setItem(GAME_KEY, GAME.id); } catch (e) { }
 const gameOf = g => (g && GAMES[g.gioco]) ? g.gioco : 'burraco';
 
+/* ---------- archivio partite ----------
+   Se in assets/firebase-config.js c'è la configurazione di Firebase le partite
+   sono salvate online (Firestore, collezione "partite") e condivise da tutti;
+   altrimenti restano nel browser di questo dispositivo (localStorage). */
+const FB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const MIGRATED_KEY = 'burraco_migrato_cloud';
+
+function loadScript(src) {
+  return new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = ko;
+    document.head.appendChild(s);
+  });
+}
+const localList = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (e) { return []; } };
+const localSave = list => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) { } };
+/* in modalità online la copia di sicurezza va in una chiave separata:
+   le partite originali del telefono (STORAGE_KEY) non vengono mai sovrascritte */
+const CLOUD_COPY_KEY = 'burraco_copia_cloud';
+const cloudCopy = list => { try { localStorage.setItem(CLOUD_COPY_KEY, JSON.stringify(list)); } catch (e) { } };
+/** attende una scrittura online, ma al massimo qualche secondo (offline resta in coda) */
+const settle = p => Promise.race([p.catch(e => { console.error(e); toast('Errore di salvataggio online: ' + (e.code || e.message)); }), new Promise(r => setTimeout(r, 4000))]);
+
 const Store = {
-  all() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
-    catch (e) { return []; }
+  cloud: false,   // true quando i dati sono su Firebase
+  db: null,
+  cache: null,
+  _ready: null,
+
+  ready() {
+    if (this._ready) return this._ready;
+    this._ready = (async () => {
+      const cfg = window.FIREBASE_CONFIG;
+      if (!cfg || !cfg.apiKey) return;
+      try {
+        await loadScript(FB_SDK + 'firebase-app-compat.js');
+        await loadScript(FB_SDK + 'firebase-firestore-compat.js');
+        firebase.initializeApp(cfg);
+        this.db = firebase.firestore();
+        try { await this.db.enablePersistence({ synchronizeTabs: true }); } catch (e) { }
+        const snap = await this.db.collection('partite').get();
+        this.cache = snap.docs.map(d => d.data());
+        this.cloud = true;
+        // la prima volta carica online le partite già salvate su questo dispositivo
+        if (!localStorage.getItem(MIGRATED_KEY)) {
+          const ids = new Set(this.cache.map(g => g.id));
+          const nuove = localList().filter(g => g && g.id && !ids.has(g.id));
+          try {
+            if (nuove.length) {
+              // attende la conferma del server: il segno "migrato" si mette solo se il caricamento è riuscito
+              for (let i = 0; i < nuove.length; i += 400) {
+                const b = this.db.batch();
+                nuove.slice(i, i + 400).forEach(g => b.set(this.db.collection('partite').doc(g.id), JSON.parse(JSON.stringify(g))));
+                await Promise.race([b.commit(), new Promise((_, ko) => setTimeout(() => ko(new Error('timeout')), 10000))]);
+              }
+              this.cache.push(...nuove);
+              setTimeout(() => toast(`${nuove.length} partite di questo telefono caricate online ☁`), 600);
+            }
+            localStorage.setItem(MIGRATED_KEY, '1');
+          } catch (e) {
+            console.error(e);
+            this.cache.push(...nuove.filter(g => !this.cache.some(c => c.id === g.id)));
+            setTimeout(() => toast('Caricamento online delle partite del telefono non riuscito: riproverò alla prossima apertura'), 600);
+          }
+        }
+        cloudCopy(this.cache); // copia di sicurezza locale
+      } catch (e) {
+        console.error(e);
+        this.cloud = false; this.cache = null;
+        setTimeout(() => toast('Impossibile collegarsi al database online: uso i dati del telefono'), 600);
+      }
+    })();
+    return this._ready;
   },
+
+  /** scrive (set) e cancella documenti a blocchi da 400 */
+  _write(sets, dels) {
+    const ops = [...sets.map(g => ['set', g]), ...dels.map(id => ['del', id])];
+    const jobs = [];
+    for (let i = 0; i < ops.length; i += 400) {
+      const b = this.db.batch();
+      ops.slice(i, i + 400).forEach(([t, x]) => {
+        if (t === 'set') b.set(this.db.collection('partite').doc(x.id), JSON.parse(JSON.stringify(x)));
+        else b.delete(this.db.collection('partite').doc(x));
+      });
+      jobs.push(b.commit());
+    }
+    return settle(Promise.all(jobs));
+  },
+
+  all() { return this.cloud ? [...this.cache] : localList(); },
   /** solo le partite del gioco selezionato */
   games() { return this.all().filter(g => gameOf(g) === GAME.id); },
-  save(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); },
   get(id) { return this.all().find(g => g.id === id); },
+
+  /** sostituisce l'intero archivio con "list" */
+  save(list) {
+    if (!this.cloud) { localSave(list); return Promise.resolve(); }
+    const before = new Map(this.cache.map(g => [g.id, JSON.stringify(g)]));
+    const ids = new Set(list.map(g => g.id));
+    const sets = list.filter(g => before.get(g.id) !== JSON.stringify(g));
+    const dels = [...before.keys()].filter(id => !ids.has(id));
+    this.cache = [...list]; cloudCopy(this.cache);
+    return this._write(sets, dels);
+  },
   upsert(game) {
     const list = this.all();
     const i = list.findIndex(g => g.id === game.id);
     if (i >= 0) list[i] = game; else list.push(game);
-    this.save(list);
+    return this.save(list);
   },
-  remove(id) { this.save(this.all().filter(g => g.id !== id)); }
+  remove(id) { return this.save(this.all().filter(g => g.id !== id)); }
 };
 
 /* ---------- utility ---------- */
@@ -243,8 +339,13 @@ function renderHeader() {
     location.href = location.pathname; // ricarica senza parametri (modifica/tavolo)
   });
   const f = document.createElement('footer');
-  f.innerHTML = '♥ ♠ ♦ ♣ &nbsp;·&nbsp; I dati sono salvati nel browser di questo dispositivo. Usa “Esporta” nella pagina Partite per fare un backup.';
+  f.innerHTML = '♥ ♠ ♦ ♣';
   document.body.appendChild(f);
+  Store.ready().then(() => {
+    f.innerHTML = Store.cloud
+      ? '♥ ♠ ♦ ♣ &nbsp;·&nbsp; ☁ Dati condivisi online: tutti vedono le stesse partite.'
+      : '♥ ♠ ♦ ♣ &nbsp;·&nbsp; 📱 Dati salvati solo nel browser di questo dispositivo. Usa “Esporta” nella pagina Partite per fare un backup.';
+  });
 }
 
 function toast(msg) {

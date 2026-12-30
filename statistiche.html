@@ -18,9 +18,10 @@
     </div>
     <div id="content"></div>
   </main>
+  <script src="assets/firebase-config.js"></script>
   <script src="assets/common.js"></script>
   <script>
-  (function () {
+  Store.ready().then(function () {
     const list = Store.games();
     const root = $('#content');
     if (!list.length) { root.innerHTML = `<div class="panel">${emptyState('Ancora nessuna partita registrata.')}</div>`; return; }
@@ -89,7 +90,7 @@
         <td style="width:40%"><span class="meter" style="width:100%;margin:0"><span style="width:${pct(m.g, maxG)}%"></span></span></td>
         <td class="num">${fmt(m.punti / m.g)}</td></tr>`).join('')}
     </tbody></table></div>`;
-  })();
+  });
   </script>
 </body>
 </html>
